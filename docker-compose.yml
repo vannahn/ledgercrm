@@ -1,0 +1,36 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: ledgercrm-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  server:
+    build: ./server
+    container_name: ledgercrm-server
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/ledgercrm
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+
+  client:
+    build: ./client
+    container_name: ledgercrm-client
+    ports:
+      - "5173:5173"
+    environment:
+      - API_PROXY=http://server:5000
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
